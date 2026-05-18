@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel Administrativo - EcoTrack</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #ffffff; color: #1f2937; margin: 0; }
+        .dashboard-wrapper { width: min(1180px, 96%); margin: 0 auto 40px; padding-bottom: 40px; }
+        .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; padding: 28px 0 16px; }
+        .topbar h1 { margin: 0; font-size: clamp(1.8rem, 2.4vw, 2.8rem); letter-spacing: -0.02em; }
+        .topbar p { margin: 8px 0 0; color: #576674; }
+        .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn { padding: 12px 20px; border: none; border-radius: 14px; font-weight: 700; cursor: pointer; transition: transform .2s ease, filter .2s ease; }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary { background: #1f7a5a; color: white; }
+        .btn-outline { background: white; color: #1f2937; border: 1px solid #d2dae4; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
+        .metric-card { background: white; border-radius: 22px; padding: 24px 24px 20px; box-shadow: 0 20px 60px rgba(32, 45, 69, 0.08); border: 1px solid #eef2f7; }
+        .metric-label { color: #5b697b; font-size: 0.9rem; display: block; margin-bottom: 12px; }
+        .metric-value { font-size: 2.2rem; font-weight: 800; color: #152030; line-height: 1; }
+        .metric-extra { margin-top: 10px; color: #566672; font-size: 0.92rem; }
+        .panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; }
+        .panel-card { background: white; border-radius: 26px; padding: 24px; box-shadow: 0 20px 60px rgba(32, 45, 69, 0.07); border: 1px solid #eef2f7; }
+        .panel-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .panel-title h2 { margin: 0; font-size: 1.05rem; color: #142638; }
+        .chart-wrapper { min-height: 320px; }
+        .table-panel { margin-top: 30px; }
+        .table-toolbar { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: 100%; }
+        .filters select, .filters input { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid #d2dae4; background: #f8fbff; color: #1f2937; font-size: 0.95rem; }
+        .table-wrapper { overflow-x: auto; border-radius: 24px; background: white; box-shadow: 0 20px 60px rgba(32,45,69,0.07); border: 1px solid #eef2f7; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; }
+        th, td { padding: 18px 20px; border-bottom: 1px solid #f1f5f9; text-align: left; font-size: 0.95rem; color: #334155; }
+        th { background: #f8fafc; color: #1e293b; font-weight: 700; }
+        tbody tr:hover { background: #f8fbff; }
+        @media (max-width: 1140px) { .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .panel-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 760px) { .topbar, .table-toolbar { flex-direction: column; align-items: stretch; } .metrics-grid { grid-template-columns: 1fr; } .filters { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <header class="main-header">
+            <div class="logo-container">
+                <img src="img/logo.png" alt="EcoTrack Logo" class="logo-img">
+            </div>
+        </header>
+
+        <div class="topbar">
+            <div>
+                <h1>Dashboard - Cidade Inteligente</h1>
+                <p>Indicadores de reciclagem e evolução de coleta.</p>
+            </div>
+            <div class="actions">
+                <button class="btn btn-outline" onclick="window.location.reload()">Atualizar Dados</button>
+                <button class="btn btn-primary" onclick="sair()">Sair</button>
+            </div>
+        </div>
+
+        <div class="metrics-grid">
+            <article class="metric-card">
+                <span class="metric-label">Total de Transações</span>
+                <div class="metric-value" id="totalTransacoes">0</div>
+                <div class="metric-extra">Volume registrado na cidade</div>
+            </article>
+            <article class="metric-card">
+                <span class="metric-label">Total Retirado</span>
+                <div class="metric-value" id="totalQuilos">0 kg</div>
+                <div class="metric-extra">Peso total reciclado</div>
+            </article>
+            <article class="metric-card">
+                <span class="metric-label">Ecopontos Ativos</span>
+                <div class="metric-value" id="totalEcopontos">0</div>
+                <div class="metric-extra">Pontos cadastrados</div>
+            </article>
+            <article class="metric-card">
+                <span class="metric-label">Usuários Ativos</span>
+                <div class="metric-value" id="totalUsuarios">0</div>
+                <div class="metric-extra">Participantes no sistema</div>
+            </article>
+            <article class="metric-card">
+                <span class="metric-label">Tipos de Material</span>
+                <div class="metric-value" id="totalMateriais">0</div>
+                <div class="metric-extra">Categorias registradas</div>
+            </article>
+        </div>
+
+        <div class="panel-grid">
+            <section class="panel-card">
+                <div class="panel-title">
+                    <h2>Eventos por Tipo</h2>
+                    <span style="color:#5b697b; font-size:0.95rem;">Última atualização</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="graficoEventosTipo"></canvas>
+                </div>
+            </section>
+
+            <section class="panel-card">
+                <div class="panel-title">
+                    <h2>Evolução dos Eventos</h2>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="graficoEvolucao"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <section class="panel-card" style="margin-top: 20px;">
+            <div class="panel-title">
+                <h2>Ocorrências por Bairro</h2>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="graficoBairro"></canvas>
+            </div>
+        </section>
+
+        <section class="table-panel">
+            <div class="table-toolbar">
+                <div class="filters">
+                    <select id="filtroTipo">
+                        <option value="">Tipo</option>
+                        <option value="Plástico">Plástico</option>
+                        <option value="Vidro">Vidro</option>
+                        <option value="Papel">Papel</option>
+                        <option value="Metal">Metal</option>
+                    </select>
+                    <select id="filtroBairro">
+                        <option value="">Bairro</option>
+                        <option value="Centro">Centro</option>
+                        <option value="Mooca">Mooca</option>
+                        <option value="Tatuapé">Tatuapé</option>
+                        <option value="Vila Mariana">Vila Mariana</option>
+                    </select>
+                    <input type="date" id="filtroData">
+                </div>
+                <div class="actions">
+                    <button class="btn btn-outline" onclick="limparFiltros()">Limpar</button>
+                    <button class="btn btn-primary" onclick="filtrarTabela()">Filtrar</button>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Material</th>
+                            <th>Bairro</th>
+                            <th>Data</th>
+                            <th>Peso</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaRecente">
+                        <tr><td colspan="5" style="text-align:center; padding:24px; color:#67758a;">Carregando dados...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        if (localStorage.getItem('usuarioPerfil') !== 'ADMIN') {
+            window.location.href = 'index.html';
+        }
+
+        function sair() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        const linhasOriginais = [];
+
+        function carregarDashboard() {
+            const token = localStorage.getItem('usuarioToken');
+            linhasOriginais.length = 0;
+
+            fetch('https://ecotrack-d9b4.onrender.com/api/transacoes', {
+                method: 'GET',
+                headers: { 'Authorization': 'Bearer ' + token }
+            })
+            .then(resp => {
+                if (resp.status === 403) { alert('Sessão expirada!'); window.location.href = 'login.html'; return; }
+                return resp.json();
+            })
+            .then(transacoes => {
+                if (!transacoes || !Array.isArray(transacoes)) transacoes = [];
+
+                const materiais = {};
+                const bairros = {};
+                const datas = {};
+                const ecopontos = new Set();
+                const usuarios = new Set();
+                let totalKg = 0;
+
+                transacoes.forEach((t, index) => {
+                    const peso = Number(t.pesoKg) || 0;
+                    totalKg += peso;
+                    if (t.material && t.material.nome) materiais[t.material.nome] = (materiais[t.material.nome] || 0) + peso;
+                    if (t.pontoColeta && t.pontoColeta.bairro) bairros[t.pontoColeta.bairro] = (bairros[t.pontoColeta.bairro] || 0) + peso;
+                    if (t.pontoColeta && t.pontoColeta.nomeLocal) ecopontos.add(t.pontoColeta.nomeLocal);
+                    if (t.usuario && t.usuario.nome) usuarios.add(t.usuario.nome);
+
+                    const data = t.dataEntrega ? new Date(t.dataEntrega).toLocaleDateString('pt-BR') : 'Sem data';
+                    datas[data] = (datas[data] || 0) + 1;
+
+                    linhasOriginais.push({
+                        id: t.id || index + 1,
+                        material: t.material ? t.material.nome : 'Desconhecido',
+                        bairro: t.pontoColeta ? t.pontoColeta.bairro : 'Indefinido',
+                        data,
+                        peso: peso.toFixed(1) + ' kg'
+                    });
+                });
+
+                document.getElementById('totalTransacoes').innerText = transacoes.length;
+                document.getElementById('totalQuilos').innerText = totalKg.toFixed(1) + ' kg';
+                document.getElementById('totalEcopontos').innerText = ecopontos.size;
+                document.getElementById('totalUsuarios').innerText = usuarios.size;
+                document.getElementById('totalMateriais').innerText = Object.keys(materiais).length;
+
+                popularTabela(linhasOriginais);
+                desenharGrafico('graficoEventosTipo', Object.keys(materiais), Object.values(materiais), 'bar');
+                desenharGrafico('graficoBairro', Object.keys(bairros), Object.values(bairros), 'horizontalBar');
+                desenharLinha('graficoEvolucao', Object.keys(datas), Object.values(datas));
+            })
+            .catch(err => {
+                console.error('Erro ao carregar dashboard:', err);
+                document.getElementById('tabelaRecente').innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:#67758a;">Falha ao carregar dados.</td></tr>';
+            });
+        }
+
+        function popularTabela(linhas) {
+            const corpo = document.getElementById('tabelaRecente');
+            if (!linhas.length) {
+                corpo.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:#67758a;">Nenhuma transação encontrada.</td></tr>';
+                return;
+            }
+            corpo.innerHTML = linhas.map(item => `
+                <tr>
+                    <td>${item.id}</td>
+                    <td>${item.material}</td>
+                    <td>${item.bairro}</td>
+                    <td>${item.data}</td>
+                    <td>${item.peso}</td>
+                </tr>`).join('');
+        }
+
+        function desenharGrafico(id, labels, data, type = 'bar') {
+            const ctx = document.getElementById(id)?.getContext('2d');
+            if (!ctx) return;
+            const chartType = type === 'horizontalBar' ? 'bar' : type;
+            new Chart(ctx, {
+                type: chartType,
+                data: { labels, datasets: [{ label: 'Quantidade', data, backgroundColor: ['#3498db','#2ecc71','#f1c40f','#e74c3c','#9b59b6'] }] },
+                options: {
+                    responsive: true,
+                    indexAxis: type === 'horizontalBar' ? 'y' : 'x',
+                    scales: {
+                        x: { ticks: { color: '#576674' }, grid: { color: '#edf2f7' } },
+                        y: { ticks: { color: '#576674' }, grid: { color: '#edf2f7' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function desenharLinha(id, labels, data) {
+            const ctx = document.getElementById(id)?.getContext('2d');
+            if (!ctx) return;
+            new Chart(ctx, {
+                type: 'line',
+                data: { labels, datasets: [{ label: 'Transações', data, borderColor: '#3498db', backgroundColor: 'rgba(52,152,219,0.16)', fill: true, tension: 0.35, pointRadius: 4 }] },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: { ticks: { color: '#576674' }, grid: { display: false } },
+                        y: { ticks: { color: '#576674' }, grid: { color: '#edf2f7' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function filtrarTabela() {
+            const tipo = document.getElementById('filtroTipo').value;
+            const bairro = document.getElementById('filtroBairro').value;
+            const data = document.getElementById('filtroData').value;
+            const filtrado = linhasOriginais.filter(item => {
+                return (!tipo || item.material === tipo) && (!bairro || item.bairro === bairro) && (!data || item.data === new Date(data).toLocaleDateString('pt-BR'));
+            });
+            popularTabela(filtrado);
+        }
+
+        function limparFiltros() {
+            document.getElementById('filtroTipo').value = '';
+            document.getElementById('filtroBairro').value = '';
+            document.getElementById('filtroData').value = '';
+            popularTabela(linhasOriginais);
+        }
+
+        carregarDashboard();
+    </script>
+</body>
+</html>

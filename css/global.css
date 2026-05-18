@@ -1,0 +1,70 @@
+:root {
+    --primary: #2ecc71;    /* Verde Principal */
+    --secondary: #3498db;  /* Azul */
+    --danger: #e74c3c;     /* Vermelho */
+    --dark: #2c3e50;       /* Texto escuro */
+    --light-bg: #f4f7f6;   /* Fundo cinza claro */
+    --white: #ffffff;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--light-bg);
+    color: var(--dark);
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Cartões Padronizados */
+.card {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid #eee;
+}
+
+/* Botões Padronizados */
+.btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.main-header {
+    width: 100%;
+    padding: 20px 0;
+    display: flex;
+    justify-content: center; /* Centraliza a logo no topo */
+    align-items: center;
+}
+
+.logo-container {
+    background: white; /* Dá um fundo branco para a logo se destacar */
+    padding: 15px;
+    border-radius: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    max-width: 250px; /* Controla o tamanho máximo da logo */
+}
+
+.logo-img {
+    width: 100%; /* Faz a imagem ocupar o espaço do container */
+    height: auto; /* Mantém a proporção correta */
+    display: block;
+}
+
+/* Ajuste para o Admin (opcional): se quiser a logo menor no canto */
+body.admin-body .main-header {
+    justify-content: flex-start;
+    padding-left: 20px;
+}
+
+.btn-primary { background-color: var(--primary); color: white; }
+.btn-primary:hover { filter: brightness(1.1); transform: translateY(-2px); }

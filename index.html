@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard do Usuário - Reciclagem</title>
+    <!-- Importando o Chart.js direto da internet -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/usuario.css">
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef4f8;
+            color: #1f2937;
+            margin: 0;
+            min-height: 100vh;
+        }
+        .page-container {
+            width: min(1180px, 96%);
+            margin: 0 auto;
+            padding: 24px 0 40px;
+        }
+        .dashboard-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 28px 24px;
+            background: linear-gradient(135deg, #2f8d58, #51b27d);
+            color: white;
+            border-radius: 28px;
+            box-shadow: 0 24px 60px rgba(30, 78, 85, 0.12);
+        }
+        .dashboard-header h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 2.4vw, 2.8rem);
+            line-height: 1.05;
+        }
+        .dashboard-header p {
+            margin: 12px 0 0;
+            color: rgba(255,255,255,0.85);
+            max-width: 540px;
+        }
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .btn-primary,
+        .btn-secondary {
+            border: none;
+            border-radius: 14px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: transform .2s ease, filter .2s ease;
+        }
+        .btn-primary { background: #ffffff; color: #1f2937; }
+        .btn-secondary { background: rgba(255,255,255,0.18); color: white; }
+        .btn-primary:hover,
+        .btn-secondary:hover { transform: translateY(-1px); filter: brightness(1.05); }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(180px, 1fr));
+            gap: 20px;
+            margin: 26px 0 0;
+        }
+        .summary-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(15, 32, 55, 0.08);
+            border: 1px solid #e6ecf4;
+        }
+        .summary-card span {
+            display: block;
+            color: #64748b;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+        .summary-card strong {
+            display: block;
+            font-size: clamp(2rem, 2.6vw, 2.8rem);
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+        .summary-card small {
+            color: #94a3b8;
+        }
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-top: 24px;
+        }
+        .content-card {
+            background: white;
+            border-radius: 26px;
+            padding: 24px;
+            box-shadow: 0 20px 60px rgba(15,32,55,0.08);
+            border: 1px solid #e6ecf4;
+        }
+        .content-card h2 {
+            margin: 0 0 20px;
+            font-size: 1.1rem;
+            color: #0f172a;
+        }
+        .recent-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 14px;
+        }
+        .recent-item {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+        .recent-item div {
+            display: grid;
+            gap: 4px;
+        }
+        .recent-item strong { font-size: 0.98rem; color: #0f172a; }
+        .recent-item small { color: #64748b; }
+        .pill {
+            background: #e2f0ea;
+            color: #0f5132;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            align-self: center;
+        }
+        @media (max-width: 980px) {
+            .summary-grid,
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-header { text-align: center; }
+            .header-actions { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="dashboard-header">
+            <div>
+                <h1>Olá, <span id="nomeUsuario">usuário</span> 👋</h1>
+                <p>Veja seu saldo de pontos, acompanhe o total de reciclado e confira suas últimas entregas.</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-primary" onclick="window.location.href='loja.html'">Ir para a Loja</button>
+                <button class="btn-secondary" onclick="sair()">Sair</button>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+            <article class="summary-card">
+                <span>Saldo de Pontos</span>
+                <strong id="saldoPontos">...</strong>
+                <small>Use seus pontos na loja EcoTrack.</small>
+            </article>
+            <article class="summary-card">
+                <span>Total Reciclado</span>
+                <strong id="totalReciclado">0 kg</strong>
+                <small>Quantidade total registrada por você.</small>
+            </article>
+            <article class="summary-card">
+                <span>Entregas Registradas</span>
+                <strong id="totalTransacoes">0</strong>
+                <small>Reciclagens enviadas até agora.</small>
+            </article>
+        </div>
+
+        <div class="content-grid">
+            <section class="content-card">
+                <h2>Materiais Reciclados</h2>
+                <canvas id="meuGrafico"></canvas>
+            </section>
+
+            <section class="content-card">
+                <h2>Últimas Entregas</h2>
+                <ul class="recent-list" id="listaRecente">
+                    <li class="recent-item">
+                        <div>
+                            <strong>Sem registros ainda</strong>
+                            <small>Registre sua primeira reciclagem e apareça aqui.</small>
+                        </div>
+                        <span class="pill">...</span>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

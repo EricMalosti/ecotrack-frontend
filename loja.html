@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Loja de Recompensas - Reciclagem</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/usuario.css">
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <style>
+.card-premio {
+    background: #fff;
+    border-radius: 15px;
+    padding: 25px;
+    width: 200px;
+    text-align: center;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #f1f2f6;
+}
+
+.card-premio:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+}
+
+.premio-icon {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.preco {
+    color: #e67e22;
+    font-size: 22px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.estoque {
+    font-size: 12px;
+    color: #95a5a6;
+    margin-bottom: 20px;
+}
+
+.btn-resgatar {
+    background: linear-gradient(135deg, #e67e22, #d35400);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 25px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: filter 0.2s;
+}
+
+.btn-resgatar:hover {
+    filter: brightness(1.1);
+}
+
+.btn-resgatar:disabled {
+    background: #bdc3c7;
+    cursor: not-allowed;
+}
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+    <div class="logo-container">
+        <!-- Caminho para a imagem que você salvou -->
+        <img src="img/logo.png" alt="EcoTrack Logo" class="logo-img">
+    </div>
+</header>
+
+<div style="max-width: 800px; margin: 40px auto; font-family: sans-serif;">
+        
+        <!-- Cabeçalho da Loja -->
+        <div style="background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #2c3e50;">Loja de Recompensas 🎁</h1>
+            <p style="font-size: 18px;">Seu saldo atual: <strong id="saldoAtualLoja" style="color: #2ecc71; font-size: 24px;">0</strong> pontos</p>
+            <a href="index.html" style="color: #3498db; text-decoration: none;">⬅ Voltar para o Painel</a>
+        </div>
+
+        <!-- Aqui é onde o JavaScript vai desenhar os cartões dos prêmios -->
+        <div id="vitrinePremios" style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;">
+            <p style="color: gray;">Carregando vitrine...</p>
+        </div>
+
+    </div>
+
+    <!-- Puxando o arquivo JS da loja -->
+    <script src="loja.js"></script>
+</body>
+</html>

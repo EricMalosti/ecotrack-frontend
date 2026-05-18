@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro - Reciclagem</title>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .cartao { background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 400px; }
+        h2 { text-align: center; color: #2c3e50; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #27ae60; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button:hover { background-color: #219653; }
+        .link-login { display: block; text-align: center; margin-top: 15px; font-size: 14px; color: #3498db; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <div class="cartao">
+        <h2>Criar Conta</h2>
+        <form id="formCadastro">
+            <input type="text" id="nome" placeholder="Nome" required>
+            <input type="text" id="sobrenome" placeholder="Sobrenome" required>
+            <input type="email" id="email" placeholder="E-mail" required>
+            <input type="text" id="cpf" placeholder="CPF (ex: 123.456.789-00)" required>
+            <input type="text" id="cep" placeholder="CEP" required>
+            <input type="text" id="cidade" placeholder="Cidade" required>
+            <input type="text" id="estado" placeholder="Estado (ex: SP)" required>
+            <input type="password" id="senha" placeholder="Senha" required>
+            
+            <button type="submit">Cadastrar</button>
+        </form>
+        <a href="login.html" class="link-login">Já tem uma conta? Faça Login</a>
+    </div>
+
+    <script>
+        document.getElementById('formCadastro').addEventListener('submit', function(evento) {
+            evento.preventDefault(); // Impede a página de recarregar
+
+            // Monta o pacote de dados (JSON) pegando os valores dos inputs
+            const dadosUsuario = {
+                nome: document.getElementById('nome').value,
+                sobrenome: document.getElementById('sobrenome').value,
+                email: document.getElementById('email').value,
+                cpf: document.getElementById('cpf').value,
+                cep: document.getElementById('cep').value,
+                cidade: document.getElementById('cidade').value,
+                estado: document.getElementById('estado').value,
+                senha: document.getElementById('senha').value
+            };
+
+            // Envia para o Java
+            fetch('https://ecotrack-d9b4.onrender.com/api/usuarios/cadastrar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dadosUsuario)
+            })
+            .then(resposta => {
+                if (resposta.status === 201) {
+                    alert('Cadastro realizado com sucesso! Faça seu login.');
+                    window.location.href = 'login.html'; // Redireciona para o login
+                } else {
+                    alert('Erro ao cadastrar. Verifique se o e-mail ou CPF já existem.');
+                }
+            })
+            .catch(erro => console.error('Erro:', erro));
+        });
+    </script>
+</body>
+</html>

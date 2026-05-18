@@ -1,0 +1,24 @@
+/* Importa o global primeiro no HTML */
+
+.dashboard-header {
+    background: linear-gradient(135deg, var(--primary), #27ae60);
+    color: white;
+    padding: 40px 20px;
+    text-align: center;
+    border-bottom-left-radius: 30px;
+    border-bottom-right-radius: 30px;
+}
+
+#saldoPontos {
+    font-size: 50px;
+    font-weight: 800;
+    color: var(--black);
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+}
+
+.loja-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}

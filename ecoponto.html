@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel do Ecoponto - Registrar Entrega</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #ecf0f1; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .cartao-admin { background-color: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 400px; }
+        h2 { text-align: center; color: #2c3e50; margin-top: 0; }
+        p { text-align: center; color: #7f8c8d; font-size: 14px; margin-bottom: 25px; }
+        
+        label { font-weight: bold; color: #34495e; font-size: 14px; display: block; margin-top: 15px; }
+        select, input { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #bdc3c7; border-radius: 5px; box-sizing: border-box; font-size: 15px; }
+        
+        button { width: 100%; padding: 12px; background-color: #27ae60; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; margin-top: 25px; }
+        button:hover { background-color: #219653; }
+        
+        .sucesso { background-color: #d4edda; color: #155724; padding: 10px; border-radius: 5px; margin-top: 15px; text-align: center; display: none; }
+        /* Efeito de Spinner para o botão */
+        .spinner {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Deixa o botão com aspecto desativado enquanto carrega */
+        button:disabled {
+            background-color: #95a5a6 !important;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cartao-admin">
+        <h2>Registrar Reciclagem ♻️</h2>
+        <p>Preencha os dados da entrega do cidadão.</p>
+
+        <form id="formReciclagem">
+            <label for="selectUsuario">Cidadão (Usuário):</label>
+            <select id="usuarioId" required>
+                <option value="">Carregando usuários...</option>
+            </select>
+
+            <label for="selectMaterial">Material Entregue:</label>
+            <select id="materialId" required>
+                <option value="">Carregando materiais...</option>
+            </select>
+
+            <label for="selectEcoponto">Local de Coleta:</label>
+            <select id="selectEcoponto" required>
+                <option value="">Carregando ecopontos...</option>
+            </select>
+
+            <label for="pesoInput">Peso em Quilos (Kg):</label>
+                       <input type="number" id="pesoKg" step="0.1" min="0.1" placeholder="Ex: 2.5" required>
+
+            <button type="submit">Registrar e Gerar Pontos</button>
+        </form>
+
+        <div id="mensagemSucesso" class="sucesso">
+            ✅ Entrega registrada! Pontos gerados com sucesso.
+        </div>
+    </div>
+
+    <script src="ecoponto.js"></script>
+</body>
+</html>

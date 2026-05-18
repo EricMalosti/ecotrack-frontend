@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Reciclagem</title>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .cartao { background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 300px; }
+        h2 { text-align: center; color: #2c3e50; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button:hover { background-color: #2980b9; }
+        .link-cadastro { display: block; text-align: center; margin-top: 15px; font-size: 14px; color: #27ae60; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <div class="cartao">
+        <h2>Acessar Conta</h2>
+        <form id="formLogin">
+            <input type="email" id="emailLogin" placeholder="Seu E-mail" required>
+            <input type="password" id="senhaLogin" placeholder="Sua Senha" required>
+            
+            <button type="submit">Entrar</button>
+            <a href="recuperar-senha.html" class="link-cadastro" style="color: #e74c3c; margin-bottom: 10px;">Esqueci minha senha</a>
+        </form>
+        <a href="cadastro.html" class="link-cadastro">Ainda não tem conta? Cadastre-se</a>
+    </div>
+
+    <script>
+        document.getElementById('formLogin').addEventListener('submit', function(evento) {
+            evento.preventDefault();
+
+            const dadosLogin = {
+                email: document.getElementById('emailLogin').value,
+                senha: document.getElementById('senhaLogin').value
+            };
+
+            fetch('https://ecotrack-d9b4.onrender.com/api/usuarios/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dadosLogin)
+            })
+            .then(resposta => {
+                if (resposta.status === 200) {
+                    return resposta.json();
+                } else {
+                    throw new Error('E-mail ou senha incorretos');
+                }
+            })
+           .then(usuarioLogado => {
+                // Guarda os dados no navegador
+                localStorage.setItem('usuarioId', usuarioLogado.id);
+                localStorage.setItem('usuarioNome', usuarioLogado.nome);
+                localStorage.setItem('usuarioPerfil', usuarioLogado.perfil || 'USER'); 
+                
+                // 🔑 NOVA LINHA: Guarda o crachá no bolso!
+                localStorage.setItem('usuarioToken', usuarioLogado.token); 
+                
+                // Redireciona dependendo do perfil
+                if (usuarioLogado.perfil === 'ADMIN') {
+                    window.location.href = 'admin.html';
+                } else {
+                    window.location.href = 'index.html';
+                }
+            })
+            .catch(erro => {
+                alert(erro.message);
+            });
+        });
+    </script>
+</body>
+</html>

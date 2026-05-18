@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Recuperar Senha - Reciclagem</title>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .cartao { background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 350px; }
+        h2 { text-align: center; color: #2c3e50; }
+        p { text-align: center; font-size: 14px; color: #7f8c8d; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #e67e22; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button:hover { background-color: #d35400; }
+        .link-voltar { display: block; text-align: center; margin-top: 15px; font-size: 14px; color: #3498db; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <div class="cartao">
+        <h2>Recuperar Senha</h2>
+        <p>Confirme seus dados para criar uma nova senha.</p>
+        
+        <form id="formRecuperar">
+            <input type="email" id="emailConfirma" placeholder="Seu E-mail cadastrado" required>
+            <input type="text" id="cpfConfirma" placeholder="Seu CPF" required>
+            <input type="password" id="novaSenha" placeholder="Digite a nova senha" required>
+            
+            <button type="submit">Redefinir Senha</button>
+        </form>
+        <a href="login.html" class="link-voltar">Voltar para o Login</a>
+    </div>
+
+    <script>
+        document.getElementById('formRecuperar').addEventListener('submit', function(evento) {
+            evento.preventDefault();
+
+            const dadosRecuperacao = {
+                email: document.getElementById('emailConfirma').value,
+                cpf: document.getElementById('cpfConfirma').value,
+                novaSenha: document.getElementById('novaSenha').value
+            };
+
+            fetch('https://ecotrack-d9b4.onrender.com/api/usuarios/redefinir-senha', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dadosRecuperacao)
+            })
+            .then(async resposta => {
+                const mensagem = await resposta.text(); // Pega o texto que o Java mandou de volta
+                
+                if (resposta.status === 200) {
+                    alert(mensagem); // "Senha alterada com sucesso!"
+                    window.location.href = 'login.html'; // Manda de volta pro login
+                } else {
+                    alert(mensagem); // Mostra o erro de CPF errado ou e-mail não encontrado
+                }
+            })
+            .catch(erro => console.error('Erro:', erro));
+        });
+    </script>
+</body>
+</html>
